@@ -298,6 +298,40 @@
   @media (max-width:900px){ .free-steps,.free-info{ grid-template-columns:1fr; } .nav-free{ display:none; } }
 </style>
 <style>
+  /* ===== TRES NIVEIS DE SERVICO ===== */
+  .levels{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:stretch; }
+  .level{ display:flex; flex-direction:column; background:#F2F2F1; border-radius:4px; padding:34px 30px 30px; color:var(--ink); }
+  .level .tier{ font-size:14px; font-weight:700; color:#8a6115; margin-bottom:8px; }
+  .level h3{ font-size:25px; font-weight:400; line-height:1.2; margin-bottom:10px; }
+  .level .for{ font-size:15px; color:var(--ink-soft); margin-bottom:20px; }
+  .level ul{ list-style:none; margin-bottom:28px; }
+  .level li{ position:relative; padding:9px 0 9px 24px; font-size:15px; line-height:1.45; border-top:1px solid var(--rule-dark); }
+  .level li::before{ content:'✓'; position:absolute; left:0; color:#8a6115; font-size:13px; top:11px; }
+  .level a{ margin-top:auto; font-weight:700; font-size:15px; color:var(--ink); text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:2px; text-underline-offset:5px; }
+  .level.main{ background:var(--navy); color:var(--cream); }
+  .level.main .tier,.level.main li::before{ color:var(--gold-light); }
+  .level.main .for{ color:rgba(250,248,244,.76); }
+  .level.main li{ border-top-color:rgba(250,248,244,.16); }
+  .level.main a{ color:var(--cream); }
+  .levels-note{ text-align:center; margin-top:28px; font-size:15.5px; color:var(--ink-soft); }
+  /* ===== RESULTADOS ===== */
+  .results{ background:#F2F2F1; scroll-margin-top:76px; }
+  .results .wrap{ display:grid; grid-template-columns:1fr 1.55fr; gap:60px; align-items:start; }
+  .results h2{ font-size:34px; line-height:1.2; margin-bottom:18px; }
+  .results .bio{ font-size:16px; color:var(--ink-soft); margin-bottom:14px; }
+  .nums{ display:grid; grid-template-columns:1fr 1fr; column-gap:36px; }
+  .num{ padding:22px 0; border-top:1px solid var(--rule-dark); }
+  .num b{ display:block; font-family:Cambria,Georgia,serif; font-weight:400; font-size:36px; line-height:1.15; color:var(--ink); margin-bottom:6px; }
+  .num.wide{ grid-column:1 / -1; }
+  .num.txt b{ font-size:25px; }
+  .num span{ font-size:15px; line-height:1.45; color:var(--ink-soft); display:block; }
+  .results .fine{ grid-column:1 / -1; font-size:13.5px; line-height:1.55; color:var(--ink-soft); border-top:1px solid var(--rule-dark); padding-top:18px; }
+  @media (max-width:900px){
+    .levels{ grid-template-columns:1fr; }
+    .results .wrap{ grid-template-columns:1fr; gap:30px; }
+    .results h2{ font-size:28px; }
+  }
+  @media (max-width:480px){ .nums{ column-gap:20px; } .num b{ font-size:22px; white-space:nowrap; } .num.txt b{ font-size:20px; white-space:normal; } .num span{ font-size:14px; } }
   /* ===== PARCERIA CONTA AZUL ===== */
   .hero p.lead,.hero h1{ text-wrap:balance; }
   .ca-badge{ display:inline-block; margin-bottom:26px; padding:11px 22px; border:1px solid var(--gold); border-radius:3px; color:var(--cream); font-size:16.5px; line-height:1.4; transition:background .2s ease; }
@@ -368,7 +402,7 @@
 
 <section class="hero">
   <div class="wrap hero-inner">
-    <a href="#parceria" class="ca-badge">Agora somos <b>parceiros da Conta&nbsp;Azul</b></a>
+    <div class="kicker">Consultoria Financeira &amp; BPO</div>
     <h1>Seu contas a pagar, a receber e o caixa nas mãos de especialistas</h1>
     <p class="lead">A Marques Finance assume a rotina financeira da sua empresa com BPO financeiro na Conta Azul. Você aprova os pagamentos e decide com o caixa atualizado.</p>
     <div class="btn-row">
@@ -414,41 +448,48 @@
   <div class="wrap">
     <div class="section-head">
       <div class="kicker">O que fazemos</div>
-      <h2>Não vendemos sistema ou planilha. Entregamos rotina, análise e clareza</h2>
-      <p class="sub">Uma combinação de execução operacional e leitura estratégica para apoiar a gestão do seu negócio.</p>
+      <h2>Três níveis de serviço, do dia a dia à decisão</h2>
+      <p class="sub">Comece pelo que a sua empresa precisa hoje e avance quando fizer sentido.</p>
     </div>
-    <div class="service-grid">
-      <div class="service-card">
-        <div class="icon">1</div>
+    <div class="levels">
+      <div class="level main">
+        <div class="tier">Operacional</div>
         <h3>BPO Financeiro</h3>
-        <p>Assumimos as rotinas do dia a dia e entregamos relatórios confiáveis, prontos para decisão.</p>
+        <p class="for">Para tirar a rotina financeira das suas mãos.</p>
+        <ul>
+          <li>Contas a pagar, com a sua aprovação</li>
+          <li>Contas a receber e acompanhamento de vencidos</li>
+          <li>Conciliação bancária</li>
+          <li>Posição de caixa</li>
+        </ul>
+        <a href="#contato">Quero começar pelo BPO</a>
       </div>
-      <div class="service-card">
-        <div class="icon">2</div>
-        <h3>DRE Gerencial</h3>
-        <p>Resultado configurado sob medida para o plano de contas da sua empresa, com atualização diária.</p>
+      <div class="level">
+        <div class="tier">Tático</div>
+        <h3>Gestão Financeira</h3>
+        <p class="for">Para entender o resultado e agir todo mês.</p>
+        <ul>
+          <li>Tudo do BPO Financeiro</li>
+          <li>Fechamento mensal</li>
+          <li>Painel com lucro e geração de caixa</li>
+          <li>Reunião mensal com plano de ação</li>
+        </ul>
+        <a href="#contato">Quero entender meu resultado</a>
       </div>
-      <div class="service-card">
-        <div class="icon">3</div>
-        <h3>Conciliação Bancária</h3>
-        <p>Reconciliação diária e precisa, com recálculo automático quando um lançamento é corrigido.</p>
-      </div>
-      <div class="service-card">
-        <div class="icon">4</div>
-        <h3>Contas a Pagar e Receber</h3>
-        <p>Workflow paperless, gestão de vencimentos e monitoramento diário de entradas e saídas.</p>
-      </div>
-      <div class="service-card">
-        <div class="icon">5</div>
-        <h3>Diagnóstico financeiro</h3>
-        <p>Identificamos onde é possível reduzir custo e despesa sem perder eficiência operacional.</p>
-      </div>
-      <div class="service-card">
-        <div class="icon">6</div>
-        <h3>Acompanhamento estratégico</h3>
-        <p>Presença contínua com foco em gestão — não apenas execução de tarefas operacionais.</p>
+      <div class="level">
+        <div class="tier">Estratégico</div>
+        <h3>Direção Financeira</h3>
+        <p class="for">Para decidir os próximos passos com número.</p>
+        <ul>
+          <li>Tudo da Gestão Financeira</li>
+          <li>Orçamento e metas</li>
+          <li>Projeção de caixa</li>
+          <li>Apoio em decisões de preço, dívida e investimento</li>
+        </ul>
+        <a href="#contato">Quero apoio nas decisões</a>
       </div>
     </div>
+    <p class="levels-note">Não sabe qual escolher? O diagnóstico mostra por onde começar.</p>
   </div>
 </section>
 
@@ -497,6 +538,27 @@
       <div class="diff"><div class="idx">02</div><h3>DRE com atualização diária</h3><p>Resultado acompanhado todos os dias úteis — não só no fechamento do mês.</p></div>
       <div class="diff"><div class="idx">03</div><h3>Painel próprio por cliente</h3><p>Ambiente isolado, com login individual e acesso sob controle total.</p></div>
       <div class="diff"><div class="idx">04</div><h3>Assistente financeiro dedicado</h3><p>Suporte direto pelos canais oficiais, segunda a sexta, das 8h às 18h.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="resultados">
+  <div class="wrap">
+    <div>
+      <h2>Nossos resultados</h2>
+      <p class="bio">Números do nosso trabalho em gestão financeira.</p>
+      <p class="bio">Nosso fundador tem mais de 10 anos de experiência em tesouraria, fluxo de caixa e controladoria.</p>
+      <p class="bio">Ele e a equipe cuidam da rotina e explicam os números em linguagem simples, para você decidir com segurança.</p>
+    </div>
+    <div class="nums">
+      <div class="num"><b>84%</b><span>das contas a receber vencidas recuperadas</span></div>
+      <div class="num"><b>−91%</b><span>em juros de antecipação de títulos</span></div>
+      <div class="num"><b>−76%</b><span>em tarifas bancárias</span></div>
+      <div class="num"><b>−83%</b><span>em contas vencidas com fornecedores operacionais</span></div>
+      <div class="num wide"><b>−12,6% → +4%</b><span>no resultado final anual da empresa, com a nossa contribuição. A margem mensal foi de −22% para a faixa de +7,6% a +9,8%</span></div>
+      <div class="num txt"><b>Previsibilidade de caixa</b><span>com fluxo de caixa diário e projeção de curto e longo prazo</span></div>
+      <div class="num txt"><b>Melhores decisões</b><span>com resultado e caixa apresentados todo dia à diretoria</span></div>
+      <p class="fine">Dados divulgados sem identificação, por sigilo. Cada negócio tem uma realidade, e estes números não são garantia de resultado.</p>
     </div>
   </div>
 </section>
