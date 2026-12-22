@@ -454,22 +454,22 @@
     <div class="levels">
       <div class="level main">
         <div class="tier">Operacional</div>
-        <h3>BPO Financeiro</h3>
-        <p class="for">Para tirar a rotina financeira das suas mãos.</p>
+        <h3>Assistente Financeiro</h3>
+        <p class="for">A rotina financeira feita por uma equipe, sem contratar ninguém.</p>
         <ul>
           <li>Contas a pagar, com a sua aprovação</li>
           <li>Contas a receber e acompanhamento de vencidos</li>
           <li>Conciliação bancária</li>
           <li>Posição de caixa</li>
         </ul>
-        <a href="#contato">Quero começar pelo BPO</a>
+        <a href="#contato">Quero começar pelo Assistente</a>
       </div>
       <div class="level">
         <div class="tier">Tático</div>
-        <h3>Gestão Financeira</h3>
+        <h3>Análise Financeira</h3>
         <p class="for">Para entender o resultado e agir todo mês.</p>
         <ul>
-          <li>Tudo do BPO Financeiro</li>
+          <li>Tudo do Assistente Financeiro</li>
           <li>Fechamento mensal</li>
           <li>Painel com lucro e geração de caixa</li>
           <li>Reunião mensal com plano de ação</li>
@@ -478,10 +478,10 @@
       </div>
       <div class="level">
         <div class="tier">Estratégico</div>
-        <h3>Direção Financeira</h3>
+        <h3>Planejamento Financeiro</h3>
         <p class="for">Para decidir os próximos passos com número.</p>
         <ul>
-          <li>Tudo da Gestão Financeira</li>
+          <li>Tudo da Análise Financeira</li>
           <li>Orçamento e metas</li>
           <li>Projeção de caixa</li>
           <li>Apoio em decisões de preço, dívida e investimento</li>
@@ -1034,6 +1034,20 @@
         <div><label>E-mail</label><input type="email" name="email" placeholder="voce@empresa.com.br" required></div>
         <div><label>WhatsApp</label><input type="tel" name="whatsapp" placeholder="(11) 90000-0000" required></div>
         <div>
+          <label>Segmento</label>
+          <select name="segmento" required>
+            <option value="" selected disabled>Selecione</option>
+            <option>Comércio</option>
+            <option>Serviços</option>
+            <option>Indústria</option>
+            <option>Transporte e logística</option>
+            <option>Restaurante e alimentação</option>
+            <option>Construção</option>
+            <option>Saúde</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div>
           <label>Principal dor hoje</label>
           <select name="dor">
             <option>Contas a pagar e receber</option>
@@ -1062,14 +1076,51 @@
             formData.forEach(function(value, key){ payload[key] = value; });
             payload.access_key = "6c10763e-c212-4a34-b3c2-1a406022e6c6";
 
-            fetch("https://api.web3forms.com/submit", {
+            // 1) Aviso por e-mail para o comercial (Web3Forms)
+            var envioEmail = fetch("https://api.web3forms.com/submit", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Accept": "application/json" },
               body: JSON.stringify(payload)
             })
             .then(function(res){ return res.json(); })
-            .then(function(data){
-              if (data.success) {
+            .then(function(data){ if (!data.success) throw new Error(data.message || 'Falha no envio'); return true; });
+
+            // 2) Proposta pendente no MF Hub (Supabase). O site so consegue CRIAR pedidos pendentes.
+            var envioHub;
+            if (payload.botcheck) {
+              envioHub = Promise.resolve(true);
+            } else {
+              envioHub = fetch("https://bzqgvqffnnbdwlczqqfk.supabase.co/rest/v1/propostas", {
+                method: "POST",
+                headers: {
+                  "apikey": "sb_publishable_j2zBP3zzCD2FHr01RWGHaw_viPxXNUx",
+                  "Content-Type": "application/json",
+                  "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                  empresa: String(payload.empresa || '').trim().slice(0, 150),
+                  contato: String(payload.name || '').trim().slice(0, 120),
+                  status: "pendente",
+                  dados: {
+                    origem: "site",
+                    empresa: String(payload.empresa || '').trim().slice(0, 150),
+                    contato: String(payload.name || '').trim().slice(0, 120),
+                    email: String(payload.email || '').trim().toLowerCase().slice(0, 150),
+                    telefone: String(payload.whatsapp || '').trim().slice(0, 30),
+                    segmento: String(payload.segmento || '').slice(0, 60),
+                    dor: String(payload.dor || '').slice(0, 60),
+                    obs: "Pedido recebido pelo site. Principal dor: " + String(payload.dor || '-').slice(0, 60)
+                  }
+                })
+              })
+              .then(function(res){ if (!res.ok) throw new Error('HTTP ' + res.status); return true; });
+            }
+
+            // Basta um dos dois funcionar para o pedido nao se perder
+            Promise.allSettled([envioEmail, envioHub]).then(function(r){
+              var ok = r.some(function(x){ return x.status === 'fulfilled'; });
+              r.forEach(function(x){ if (x.status === 'rejected') console.error(x.reason); });
+              if (ok) {
                 form.reset();
                 btn.textContent = 'Enviado ✓';
                 msg.style.color = 'var(--gold-light)';
@@ -1080,14 +1131,11 @@
                   });
                 }
               } else {
-                throw new Error(data.message || 'Falha no envio');
+                btn.disabled = false;
+                btn.textContent = 'Solicitar proposta';
+                msg.style.color = '#E39B9B';
+                msg.textContent = 'Não conseguimos enviar agora. Fale direto pelo WhatsApp (11) 91759-4169.';
               }
-            })
-            .catch(function(){
-              btn.disabled = false;
-              btn.textContent = 'Solicitar proposta';
-              msg.style.color = '#E39B9B';
-              msg.textContent = 'Não conseguimos enviar agora. Fale direto pelo WhatsApp (11) 91759-4169.';
             });
           });
         })();
